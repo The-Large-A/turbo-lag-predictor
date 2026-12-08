@@ -4,7 +4,8 @@ Estimating **turbo lag** — the delay between a driver's throttle tip-in and th
 actually delivering boost — from time-series engine telemetry, using classical ML and
 sequence models.
 
-> **Status: rebuilt, measured and demonstrable — Phases 1–6 complete, all 22 gates green.**
+> **Status: rebuilt, measured, demonstrable and externally checked — Phases 1–7 complete,
+> all 27 gates green.**
 > Two iterations are in this repository. Neither predicts turbo lag reliably, and the reason
 > is now understood: *the training label does not measure turbo lag.* A full root-cause
 > analysis was completed in December 2026 and the rebuild is scoped below.
@@ -28,6 +29,12 @@ sequence models.
 > `detection.py`, `features.py` and `labeling.py` by name, replays a session the model has
 > never seen, and reproduces that session's harness fold exactly — **MAE 401.9 ms, R² 0.206
 > over the same 36 events**. See [Phase 6 result](#phase-6-result--the-demo-is-the-pipeline).
+> Phase 7 took the pipeline to a real turbocharged car — four Seat Leon OBD-II logs it had
+> never seen — and then measured what a real logger costs on data where the truth *is* known:
+> **sample rate is the expensive defect (R² 0.450 → 0.219), resolution is free, and the four
+> channels OBD-II cannot supply cost nothing measurable**. Accuracy on real data is reported
+> as what it is — **unmeasured**, because no real log carries a labelled turbo lag.
+> See [Phase 7 result](#phase-7-result--what-survives-contact-with-a-real-car).
 
 ---
 
@@ -91,6 +98,9 @@ implement this — see [Known issues](#known-issues).
 │   ├── replay.py           # Phase 6 — replays a held-out session through the pipeline
 │   ├── dashboard.py        # Phase 6 — Tkinter view; no physics, no second lag formula
 │   ├── validate_phase6.py  # Phase 6 — call-counting, label-identity and live-replay gates
+│   ├── external.py         # Phase 7 — ingests a real OBD-II log; measures what it costs
+│   ├── validate_phase7.py  # Phase 7 — external-data, no-zero-fill and no-ground-truth gates
+│   ├── external_data/      # real OBD-II logs (not committed; see Phase 7 result)
 │   └── turbo_lag_v5.py     # v2 pipeline   — 72 engineered channels, train-only scaling,
 │                           #   IQR filtering, adaptive GBT / BiLSTM / BiLSTM+attention
 │
@@ -99,9 +109,10 @@ implement this — see [Known issues](#known-issues).
 ```
 
 Generated data (`*.csv`), trained models (`*.pkl`, `*.keras`) and figures (`*.png`) are
-gitignored — they are all reproducible from the scripts. Two things are deliberately kept:
-`reports/metrics.json`, so a result is reviewable without re-running anything, and
-`v2/reports/phase6_replay.png`, because the README embeds it.
+gitignored — they are all reproducible from the scripts. Three things are deliberately kept:
+`reports/metrics.json`, so a result is reviewable without re-running anything, and the two
+figures the README embeds. The real OBD-II logs in `v2/external_data/` are **not** committed —
+they are someone else's dataset, linked from Phase 7 rather than vendored.
 
 ---
 
@@ -138,6 +149,8 @@ python validate_phase5.py      # Phase 5 gates
 python replay.py 0             # replay session 0 -> reports/phase6_replay.png
 python dashboard.py 0          # the live view (add --headless to run it without a window)
 python validate_phase6.py      # Phase 6 gates
+python external.py             # real OBD-II log -> reports/external.json
+python validate_phase7.py      # Phase 7 gates
 python turbo_lag_v5.py         # trains whichever tier the event count selects
 ```
 
@@ -574,6 +587,134 @@ A view that adds nothing can't disagree with the thing it is viewing.
 
 ---
 
+## Phase 7 result — what survives contact with a real car
+
+Everything through Phase 6 was measured on telemetry this project generated. A simulator
+cannot refute the pipeline built against it, so Phase 7 points the whole thing at four real
+drives — a turbocharged Seat Leon, logged over 2017–2018 with a consumer OBD-II dongle, about
+70 minutes of ordinary driving. The logs are from the
+[KIT Automotive OBD-II dataset](https://github.com/hayatu4islam/Automotive_Diagnostics);
+drop the CSVs in `v2/external_data/` and `external.py` finds them. They are read, never
+trained on.
+
+### What a real log actually gives you
+
+| | |
+|---|---|
+| Channels the pipeline wants | 10 |
+| Channels OBD-II carries | 5 — RPM, manifold pressure, vehicle speed, intake air temp, pedal |
+| Derived | Boost = manifold pressure − barometric |
+| **Not available at any price** | **TurboSpeed, ExhaustTemp, WastegatePos, FuelPW_ms** |
+| Sample rate | **7.4–11.8 Hz**, against the simulator's 100 Hz |
+| Resolution | integer kPa, integer km/h, quarter-RPM, 100/255 % pedal |
+
+Boost is not an OBD-II PID. It is manifold pressure minus ambient, and the log has no
+barometric channel, so 101.3 kPa is assumed. That assumption moves the reported boost value
+but **not the label**: T90 is the time to 90% of a rise measured from that event's own
+baseline, so a constant offset cancels exactly.
+
+The four unavailable channels are not an oversight in the log — they are not PIDs. Turbine
+speed, exhaust gas temperature, wastegate position and injector pulse width are not exposed
+by a production ECU over OBD-II. `external.py` leaves them **absent** rather than zero-filling
+them, and gate **[7c]** requires building a feature row from a real log to *raise*. A zero
+turbine speed is a measurement, and the model would believe it.
+
+### The pipeline runs, untuned
+
+| | |
+|---|---|
+| Tip-ins detected across 4 drives | 74 |
+| Of those, measurable | 18 (24%) |
+| Measured T90, real car | median **1155 ms** |
+| Measured T90, simulator | median 910 ms |
+
+`detection.py` and `labeling.py` were pointed at a car they were never designed for, with no
+retuning, and returned turbo lag in the right physical range — the real car's events land
+inside the simulated distribution rather than beside it. Gate **[7b]** counts the calls, so
+this is the pipeline's own code and not a reimplementation.
+
+**The 24% is the interesting number.** On simulated data 75% of events are measurable; on
+real data only 24% are, and the dominant failure is `not_settled` at 41%:
+
+| outcome | real | simulated |
+|---|---|---|
+| `ok` | 24% | 75% |
+| `not_settled` | **41%** | 8% |
+| `window_too_short` | 22% | 9% |
+| `no_rise` | 14% | 8% |
+
+Real drivers modulate the pedal continuously; the simulator holds throttle for 4–8.5 s after
+every tip-in, so its boost settles and a T90 exists. That is a defect in the *simulator's
+driving model*, not in the labeller, and it is now [Known issue 12](#known-issues).
+
+### What cannot be claimed
+
+A real OBD-II log has no ground-truth turbo lag in it. Nobody instrumented that turbo. So the
+model's **accuracy on real data is unmeasured**, and `external.py` refuses to pretend
+otherwise — `score_real()` raises `NoGroundTruth`, and `reports/external.json` carries a null
+where a real-data score would go. Gate **[7d]** fails if either changes. Phase 4 made a metric
+without a baseline raise; this is a metric without a label.
+
+### What *can* be measured: the price of the real world
+
+The degradations the real logs exhibit — low sample rate and coarse quantisation — can be
+applied to simulated data, where the truth is known. Each condition re-detects and re-labels
+from scratch, so these are four runs of one pipeline rather than four models on one dataset,
+and no paired test is claimed across them.
+
+| Condition | n | R² | 95% CI | MAE |
+|---|---|---|---|---|
+| 100 Hz, full precision *(control)* | 397 | **0.450** | [+0.34, +0.54] | 409.9 ms |
+| 10.2 Hz only | 396 | **0.219** | [+0.03, +0.37] | 448.4 ms |
+| Quantised to PID resolution only | 399 | 0.447 | [+0.33, +0.54] | 411.6 ms |
+| 10.2 Hz + quantised *(a real dongle)* | 389 | 0.251 | [+0.04, +0.42] | 437.8 ms |
+
+**Sample rate costs more than half the model; resolution costs nothing.** Going from 100 Hz
+to a dongle's 10 Hz takes R² from 0.450 to 0.219. Rounding every channel to its PID's
+resolution takes it from 0.450 to 0.447 — inside the noise. That is a specific, actionable
+split: a faster logger is worth building, a more precise one is not.
+
+Gate **[7e]** exists because every number in that table is a difference from the control, so
+the control has to be trustworthy. It re-runs the unaltered pipeline through the same
+degradation harness and requires it to reproduce the committed ladder result exactly — 397
+events, R² within 0.0005, MAE within 0.04 ms. If it drifted, the table would be measuring the
+harness.
+
+### And the missing channels cost nothing
+
+Unlike the rate experiment, this one is **paired** — same events, same folds, same model,
+only the input columns change — so it gets a paired interval. Seven of the 23 features die
+with the four unavailable channels (`f_turbo`, `f_turbo_slope_1s`, `f_turbo_decay`,
+`f_spool_ratio`, `f_exhaust_t`, `f_fuel_pw`, `f_wastegate`); the dependency map is derived by
+perturbing each channel and seeing which features move, not by reading the source.
+
+| Features | R² | 95% CI | MAE |
+|---|---|---|---|
+| All 23 | 0.450 | [+0.34, +0.54] | 409.9 ms |
+| Only the 16 OBD-II can supply | 0.447 | [+0.32, +0.55] | 411.6 ms |
+| **Paired difference** | **−0.004** | **[−0.053, +0.047]** | — |
+
+The interval straddles zero. Dropping turbine speed, EGT, wastegate position and injector
+pulse width — intuitively the most informative channels on the list — costs nothing
+measurable. The caveat matters and is stated plainly: in *this simulator* turbine speed is a
+deterministic function of the same state that drives boost, and boost is available. On real
+hardware those channels might carry more. What this does establish is that the obvious
+objection to running on OBD-II data is not the one that bites.
+
+### The realistic ceiling
+
+| | n | R² | 95% CI | MAE |
+|---|---|---|---|---|
+| 10.2 Hz, quantised, 16 features | 389 | **0.263** | [+0.09, +0.42] | 436.6 ms |
+
+Both degradations at once. **On a real OBD-II logger this method would land near R² 0.26, not
+0.45** — and the loss is almost entirely the sample rate. The way to recover it is a faster
+logger (CAN at 50–100 Hz), not more exotic sensors.
+
+![Phase 7 external validation](v2/reports/phase7_external.png)
+
+---
+
 ## Known issues
 
 | # | Issue | Impact |
@@ -589,6 +730,8 @@ A view that adds nothing can't disagree with the thing it is viewing.
 | 9 | ~~`ui_dashboard.py` uses different physics and a different lag formula than training~~ | **Fixed (Phase 6)** — `dashboard.py` calls the pipeline's own detector, features and labeller; gate [6a] counts the calls and [6b] matches every on-screen "actual" to `labels_detected.csv` |
 | 10 | ~~v2's true lag is nearly constant~~ | **Fixed (Phase 3b)** — per-session turbo sizing plus a real driveline; robust spread 710 ms IQR, 599 ms trimmed std |
 | 11 | ~~A partial TensorFlow install crashes `turbo_lag_v5.py` on import~~ | **Moot (Phase 5)** — the rebuilt line uses PyTorch; the CNN rung runs, and loses to GBT. `turbo_lag_v5.py` is retained only as the legacy reference |
+| 12 | **The simulator's driver is too obedient** — it holds throttle 4–8.5 s after every tip-in | *Found by Phase 7.* 75% of simulated events settle and yield a T90; on real logs only 24% do, `not_settled` being 41%. The labeller is fine; the driving model is not representative |
+| 13 | **100 Hz is not a rate anyone logs at** | *Found by Phase 7.* Real dongles run 7–12 Hz, which costs more than half the model (R² 0.450 → 0.219). Nothing is wrong with the method, but the headline figure assumes instrumentation the target user does not have |
 
 ---
 
@@ -643,9 +786,22 @@ to the training label, the session genuinely held out, and every prediction repr
 a truncated prefix — **all four pass**. Result: **MAE 401.9 ms, R² 0.206 on session 0**,
 reproducing that fold of the harness exactly.
 
-**Phase 7 — External validation. ⬅ Next.** At minimum, run the preprocessing over a real OBD-II log to
-show it survives real sensor noise; better, log turbo telemetry at 50–60 Hz and label it with
-the same FOPDT fitter.
+**Phase 7 — External validation. ✅ Done.** `external.py` ingests real OBD-II logs from a
+turbocharged Seat Leon and runs the pipeline's own detector and labeller over them untuned.
+Acceptance: the external data proved genuinely external and genuinely boosted, the pipeline's
+own functions proved to be the ones called, channels the car lacks proved absent rather than
+zero-filled, no accuracy claimed against unlabelled data, and the degradation harness proved
+to reproduce the committed result — **all five pass**. Results: the labeller returns real
+turbo lag at a median of 1155 ms with no retuning; **sample rate costs R² 0.450 → 0.219 while
+quantisation costs nothing; the four unavailable channels cost −0.004 [−0.053, +0.047]**; and
+the realistic ceiling on a real logger is **R² 0.263, MAE 437 ms**.
+
+**Phase 8 — Close the two gaps Phase 7 found. ⬅ Next.** Both are in the simulator, not the
+method. Give the driver model realistic pedal modulation so the measurable-event rate stops
+being optimistic (issue 12), and generate at a rate the target hardware can actually reach so
+the headline figure is one a real logger could reproduce (issue 13). Then re-run the ladder:
+the interesting question is whether a model *trained* at 10 Hz beats one trained at 100 Hz and
+deployed at 10, which is what the current numbers measure.
 
 Also needed: widen the simulated lag distribution (randomise turbo sizing, widen the
 turbo-speed band, add ambient state, force low-RPM tip-ins), and simulate longer — 7,200 s

@@ -57,9 +57,14 @@ turbo_lag_*_model*
 *.jpeg
 *.svg
 
-# ...with one exception: the Phase 6 replay figure is embedded in the README,
-# so it ships with the repo rather than leaving a broken image on GitHub.
+# ...with two exceptions: the figures the README embeds ship with the repo,
+# rather than leaving broken images on GitHub.
 !v2/reports/phase6_replay.png
+!v2/reports/phase7_external.png
+
+# Someone else's dataset.  Phase 7 reads these logs and links to their source;
+# vendoring them into this repository is not ours to do.
+v2/external_data/
 
 # ─────────────────────────────────────────────────────────────
 #  Python

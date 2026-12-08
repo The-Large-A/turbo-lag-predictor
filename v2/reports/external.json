@@ -1,0 +1,938 @@
+{
+  "provenance": {
+    "timestamp_utc": "2026-12-08T16:44:01+00:00",
+    "seed": 42,
+    "commit": "93e5a8748ef290dffb2a6f5bd3a17acbf17b66b4",
+    "tree_dirty": true,
+    "dataset_md5": "bd7bb2bb44bd9012d492cc33abeaa9ce",
+    "embargo_samples": 800,
+    "n_bootstrap": 2000
+  },
+  "logs": [
+    {
+      "path": "2018-02-20_Seat_Leon_KA_KA_Frei.csv",
+      "rows": 8903,
+      "duration_s": 1205.0,
+      "grid_samples": 120499,
+      "native_hz": 7.39,
+      "per_channel_hz": {
+        "RPM": 7.39,
+        "ManifoldP": 7.39,
+        "VehicleSpeed": 7.39,
+        "IntakeTemp": 7.39,
+        "Throttle": 7.39
+      },
+      "columns_used": {
+        "RPM": "Engine RPM [RPM]",
+        "ManifoldP": "Intake Manifold Absolute Pressure [kPa]",
+        "VehicleSpeed": "Vehicle Speed Sensor [km/h]",
+        "IntakeTemp": "Intake Air Temperature [\u00c2\u00b0C]",
+        "Throttle": "Accelerator Pedal Position D [%]"
+      },
+      "derived": {
+        "Boost": "ManifoldP - barometric"
+      },
+      "absent": [
+        "TurboSpeed",
+        "ExhaustTemp",
+        "WastegatePos",
+        "FuelPW_ms"
+      ],
+      "atmo_kpa": 101.325,
+      "n_tip_ins": 20,
+      "n_measurable": 5,
+      "T90_median_ms": 630.0
+    },
+    {
+      "path": "2018-02-23_Seat_Leon_RT_RT_Frei_Beschleunigung.csv",
+      "rows": 10176,
+      "duration_s": 862.4,
+      "grid_samples": 86237,
+      "native_hz": 11.8,
+      "per_channel_hz": {
+        "RPM": 11.8,
+        "ManifoldP": 11.8,
+        "VehicleSpeed": 11.8,
+        "IntakeTemp": 11.8,
+        "Throttle": 11.8
+      },
+      "columns_used": {
+        "RPM": "Engine RPM [RPM]",
+        "ManifoldP": "Intake Manifold Absolute Pressure [kPa]",
+        "VehicleSpeed": "Vehicle Speed Sensor [km/h]",
+        "IntakeTemp": "Intake Air Temperature [\u00c2\u00b0C]",
+        "Throttle": "Accelerator Pedal Position D [%]"
+      },
+      "derived": {
+        "Boost": "ManifoldP - barometric"
+      },
+      "absent": [
+        "TurboSpeed",
+        "ExhaustTemp",
+        "WastegatePos",
+        "FuelPW_ms"
+      ],
+      "atmo_kpa": 101.325,
+      "n_tip_ins": 15,
+      "n_measurable": 3,
+      "T90_median_ms": 1300.0
+    },
+    {
+      "path": "2018-02-26_Seat_Leon_RT_RT_Frei.csv",
+      "rows": 11534,
+      "duration_s": 980.6,
+      "grid_samples": 98056,
+      "native_hz": 11.76,
+      "per_channel_hz": {
+        "RPM": 11.76,
+        "ManifoldP": 11.76,
+        "VehicleSpeed": 11.76,
+        "IntakeTemp": 11.76,
+        "Throttle": 11.76
+      },
+      "columns_used": {
+        "RPM": "Engine RPM [RPM]",
+        "ManifoldP": "Intake Manifold Absolute Pressure [kPa]",
+        "VehicleSpeed": "Vehicle Speed Sensor [km/h]",
+        "IntakeTemp": "Intake Air Temperature [\u00c2\u00b0C]",
+        "Throttle": "Accelerator Pedal Position D [%]"
+      },
+      "derived": {
+        "Boost": "ManifoldP - barometric"
+      },
+      "absent": [
+        "TurboSpeed",
+        "ExhaustTemp",
+        "WastegatePos",
+        "FuelPW_ms"
+      ],
+      "atmo_kpa": 101.325,
+      "n_tip_ins": 20,
+      "n_measurable": 5,
+      "T90_median_ms": 1030.0
+    },
+    {
+      "path": "2018-04-23_Seat_Leon_KA_KA_Frei.csv",
+      "rows": 9701,
+      "duration_s": 1127.1,
+      "grid_samples": 112712,
+      "native_hz": 8.61,
+      "per_channel_hz": {
+        "RPM": 8.61,
+        "ManifoldP": 8.61,
+        "VehicleSpeed": 8.61,
+        "IntakeTemp": 8.61,
+        "Throttle": 8.6
+      },
+      "columns_used": {
+        "RPM": "Engine RPM [RPM]",
+        "ManifoldP": "Intake Manifold Absolute Pressure [kPa]",
+        "VehicleSpeed": "Vehicle Speed Sensor [km/h]",
+        "IntakeTemp": "Intake Air Temperature [\u00c2\u00b0C]",
+        "Throttle": "Accelerator Pedal Position D [%]"
+      },
+      "derived": {
+        "Boost": "ManifoldP - barometric"
+      },
+      "absent": [
+        "TurboSpeed",
+        "ExhaustTemp",
+        "WastegatePos",
+        "FuelPW_ms"
+      ],
+      "atmo_kpa": 101.325,
+      "n_tip_ins": 19,
+      "n_measurable": 5,
+      "T90_median_ms": 1610.0
+    }
+  ],
+  "real_label_status": {
+    "window_too_short": 16,
+    "not_settled": 30,
+    "ok": 18,
+    "no_rise": 10
+  },
+  "real_events": {
+    "2018-02-20_Seat_Leon_KA_KA_Frei.csv": [
+      {
+        "tip_in_index": 5458,
+        "t_s": 54.58,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1308.0,
+        "boost_at_tip": 3.7,
+        "thr_before": 28.2
+      },
+      {
+        "tip_in_index": 17094,
+        "t_s": 170.94,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1205.0,
+        "boost_at_tip": -3.3,
+        "thr_before": 20.1
+      },
+      {
+        "tip_in_index": 17454,
+        "t_s": 174.54,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1142.0,
+        "boost_at_tip": 1.7,
+        "thr_before": 18.0
+      },
+      {
+        "tip_in_index": 23583,
+        "t_s": 235.83,
+        "status": "ok",
+        "T90_ms": 270.0,
+        "rpm": 1299.0,
+        "boost_at_tip": -4.3,
+        "thr_before": 17.3
+      },
+      {
+        "tip_in_index": 33360,
+        "t_s": 333.6,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1415.0,
+        "boost_at_tip": 9.7,
+        "thr_before": 18.7
+      },
+      {
+        "tip_in_index": 35634,
+        "t_s": 356.34,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1677.0,
+        "boost_at_tip": 1.7,
+        "thr_before": 40.1
+      },
+      {
+        "tip_in_index": 35943,
+        "t_s": 359.43,
+        "status": "ok",
+        "T90_ms": 240.0,
+        "rpm": 1640.0,
+        "boost_at_tip": -2.3,
+        "thr_before": 29.7
+      },
+      {
+        "tip_in_index": 39480,
+        "t_s": 394.8,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1583.0,
+        "boost_at_tip": -5.3,
+        "thr_before": 20.2
+      },
+      {
+        "tip_in_index": 39843,
+        "t_s": 398.43,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1608.0,
+        "boost_at_tip": 6.7,
+        "thr_before": 29.2
+      },
+      {
+        "tip_in_index": 44157,
+        "t_s": 441.57,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1360.0,
+        "boost_at_tip": 18.7,
+        "thr_before": 18.0
+      },
+      {
+        "tip_in_index": 44586,
+        "t_s": 445.86,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1587.0,
+        "boost_at_tip": 5.7,
+        "thr_before": 38.0
+      },
+      {
+        "tip_in_index": 58455,
+        "t_s": 584.55,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1556.0,
+        "boost_at_tip": 8.7,
+        "thr_before": 17.4
+      },
+      {
+        "tip_in_index": 61544,
+        "t_s": 615.44,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1465.0,
+        "boost_at_tip": 12.7,
+        "thr_before": 17.3
+      },
+      {
+        "tip_in_index": 66657,
+        "t_s": 666.57,
+        "status": "ok",
+        "T90_ms": 2810.0,
+        "rpm": 1991.0,
+        "boost_at_tip": 22.7,
+        "thr_before": 17.4
+      },
+      {
+        "tip_in_index": 67250,
+        "t_s": 672.5,
+        "status": "ok",
+        "T90_ms": 630.0,
+        "rpm": 1669.0,
+        "boost_at_tip": -6.3,
+        "thr_before": 18.4
+      },
+      {
+        "tip_in_index": 69090,
+        "t_s": 690.9,
+        "status": "ok",
+        "T90_ms": 2780.0,
+        "rpm": 1455.0,
+        "boost_at_tip": 15.7,
+        "thr_before": 35.0
+      },
+      {
+        "tip_in_index": 69956,
+        "t_s": 699.56,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1784.0,
+        "boost_at_tip": 29.7,
+        "thr_before": 17.4
+      },
+      {
+        "tip_in_index": 71598,
+        "t_s": 715.98,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1697.0,
+        "boost_at_tip": 14.7,
+        "thr_before": 24.1
+      },
+      {
+        "tip_in_index": 81961,
+        "t_s": 819.61,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1332.0,
+        "boost_at_tip": 9.7,
+        "thr_before": 18.4
+      },
+      {
+        "tip_in_index": 88339,
+        "t_s": 883.39,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1267.0,
+        "boost_at_tip": 8.7,
+        "thr_before": 17.4
+      }
+    ],
+    "2018-02-23_Seat_Leon_RT_RT_Frei_Beschleunigung.csv": [
+      {
+        "tip_in_index": 5064,
+        "t_s": 50.64,
+        "status": "ok",
+        "T90_ms": 1300.0,
+        "rpm": 1744.0,
+        "boost_at_tip": -2.3,
+        "thr_before": 20.0
+      },
+      {
+        "tip_in_index": 5787,
+        "t_s": 57.87,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 2290.0,
+        "boost_at_tip": -1.3,
+        "thr_before": 22.1
+      },
+      {
+        "tip_in_index": 9930,
+        "t_s": 99.3,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1779.0,
+        "boost_at_tip": 32.7,
+        "thr_before": 36.0
+      },
+      {
+        "tip_in_index": 18429,
+        "t_s": 184.29,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 2401.0,
+        "boost_at_tip": -0.3,
+        "thr_before": 19.9
+      },
+      {
+        "tip_in_index": 20229,
+        "t_s": 202.29,
+        "status": "ok",
+        "T90_ms": 1200.0,
+        "rpm": 2376.0,
+        "boost_at_tip": -2.3,
+        "thr_before": 21.1
+      },
+      {
+        "tip_in_index": 20676,
+        "t_s": 206.76,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 2082.0,
+        "boost_at_tip": 34.7,
+        "thr_before": 27.4
+      },
+      {
+        "tip_in_index": 20943,
+        "t_s": 209.43,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1881.0,
+        "boost_at_tip": 28.7,
+        "thr_before": 37.8
+      },
+      {
+        "tip_in_index": 42282,
+        "t_s": 422.82,
+        "status": "ok",
+        "T90_ms": 2180.0,
+        "rpm": 1566.0,
+        "boost_at_tip": 10.7,
+        "thr_before": 19.4
+      },
+      {
+        "tip_in_index": 42737,
+        "t_s": 427.37,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 2074.0,
+        "boost_at_tip": -7.3,
+        "thr_before": 17.2
+      },
+      {
+        "tip_in_index": 46095,
+        "t_s": 460.95,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1343.0,
+        "boost_at_tip": -3.3,
+        "thr_before": 22.8
+      },
+      {
+        "tip_in_index": 55968,
+        "t_s": 559.68,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1616.0,
+        "boost_at_tip": 32.7,
+        "thr_before": 19.9
+      },
+      {
+        "tip_in_index": 63705,
+        "t_s": 637.05,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 2524.0,
+        "boost_at_tip": 43.7,
+        "thr_before": 22.4
+      },
+      {
+        "tip_in_index": 69804,
+        "t_s": 698.04,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1572.0,
+        "boost_at_tip": 16.7,
+        "thr_before": 21.2
+      },
+      {
+        "tip_in_index": 70125,
+        "t_s": 701.25,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1723.0,
+        "boost_at_tip": -0.3,
+        "thr_before": 19.1
+      },
+      {
+        "tip_in_index": 76713,
+        "t_s": 767.13,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1555.0,
+        "boost_at_tip": 4.7,
+        "thr_before": 17.8
+      }
+    ],
+    "2018-02-26_Seat_Leon_RT_RT_Frei.csv": [
+      {
+        "tip_in_index": 6605,
+        "t_s": 66.05,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1350.0,
+        "boost_at_tip": -0.3,
+        "thr_before": 19.0
+      },
+      {
+        "tip_in_index": 9416,
+        "t_s": 94.16,
+        "status": "ok",
+        "T90_ms": 330.0,
+        "rpm": 1181.0,
+        "boost_at_tip": 2.7,
+        "thr_before": 19.5
+      },
+      {
+        "tip_in_index": 15176,
+        "t_s": 151.76,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1392.0,
+        "boost_at_tip": -2.3,
+        "thr_before": 20.2
+      },
+      {
+        "tip_in_index": 15491,
+        "t_s": 154.91,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1090.0,
+        "boost_at_tip": 10.7,
+        "thr_before": 17.2
+      },
+      {
+        "tip_in_index": 19712,
+        "t_s": 197.12,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1349.0,
+        "boost_at_tip": 0.7,
+        "thr_before": 18.7
+      },
+      {
+        "tip_in_index": 24413,
+        "t_s": 244.13,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1240.0,
+        "boost_at_tip": -1.3,
+        "thr_before": 21.6
+      },
+      {
+        "tip_in_index": 24986,
+        "t_s": 249.86,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1092.0,
+        "boost_at_tip": -0.3,
+        "thr_before": 17.3
+      },
+      {
+        "tip_in_index": 29643,
+        "t_s": 296.43,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1262.0,
+        "boost_at_tip": 6.7,
+        "thr_before": 19.7
+      },
+      {
+        "tip_in_index": 37499,
+        "t_s": 374.99,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1265.0,
+        "boost_at_tip": -4.3,
+        "thr_before": 18.7
+      },
+      {
+        "tip_in_index": 38984,
+        "t_s": 389.84,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1312.0,
+        "boost_at_tip": 7.7,
+        "thr_before": 25.1
+      },
+      {
+        "tip_in_index": 39518,
+        "t_s": 395.18,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1304.0,
+        "boost_at_tip": -1.3,
+        "thr_before": 22.7
+      },
+      {
+        "tip_in_index": 47576,
+        "t_s": 475.76,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1534.0,
+        "boost_at_tip": 4.7,
+        "thr_before": 41.2
+      },
+      {
+        "tip_in_index": 47885,
+        "t_s": 478.85,
+        "status": "ok",
+        "T90_ms": 1030.0,
+        "rpm": 1981.0,
+        "boost_at_tip": -4.3,
+        "thr_before": 27.3
+      },
+      {
+        "tip_in_index": 48260,
+        "t_s": 482.6,
+        "status": "ok",
+        "T90_ms": 1110.0,
+        "rpm": 2170.0,
+        "boost_at_tip": 29.7,
+        "thr_before": 33.5
+      },
+      {
+        "tip_in_index": 48793,
+        "t_s": 487.93,
+        "status": "ok",
+        "T90_ms": 1110.0,
+        "rpm": 1568.0,
+        "boost_at_tip": 36.7,
+        "thr_before": 18.3
+      },
+      {
+        "tip_in_index": 49564,
+        "t_s": 495.64,
+        "status": "ok",
+        "T90_ms": 1030.0,
+        "rpm": 1767.0,
+        "boost_at_tip": 35.7,
+        "thr_before": 18.9
+      },
+      {
+        "tip_in_index": 92021,
+        "t_s": 920.21,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1764.0,
+        "boost_at_tip": 7.7,
+        "thr_before": 21.6
+      },
+      {
+        "tip_in_index": 92366,
+        "t_s": 923.66,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1917.0,
+        "boost_at_tip": 9.7,
+        "thr_before": 20.0
+      },
+      {
+        "tip_in_index": 92906,
+        "t_s": 929.06,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 918.0,
+        "boost_at_tip": 8.7,
+        "thr_before": 17.6
+      },
+      {
+        "tip_in_index": 95473,
+        "t_s": 954.73,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1634.0,
+        "boost_at_tip": -2.3,
+        "thr_before": 19.1
+      }
+    ],
+    "2018-04-23_Seat_Leon_KA_KA_Frei.csv": [
+      {
+        "tip_in_index": 6107,
+        "t_s": 61.07,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1010.0,
+        "boost_at_tip": 3.7,
+        "thr_before": 25.5
+      },
+      {
+        "tip_in_index": 7856,
+        "t_s": 78.56,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1376.0,
+        "boost_at_tip": 2.7,
+        "thr_before": 21.7
+      },
+      {
+        "tip_in_index": 10607,
+        "t_s": 106.07,
+        "status": "ok",
+        "T90_ms": 740.0,
+        "rpm": 852.0,
+        "boost_at_tip": 2.7,
+        "thr_before": 20.2
+      },
+      {
+        "tip_in_index": 11768,
+        "t_s": 117.68,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1596.0,
+        "boost_at_tip": 18.7,
+        "thr_before": 17.1
+      },
+      {
+        "tip_in_index": 20503,
+        "t_s": 205.03,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1247.0,
+        "boost_at_tip": 1.7,
+        "thr_before": 18.2
+      },
+      {
+        "tip_in_index": 33697,
+        "t_s": 336.97,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1273.0,
+        "boost_at_tip": 2.7,
+        "thr_before": 18.7
+      },
+      {
+        "tip_in_index": 39405,
+        "t_s": 394.05,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1514.0,
+        "boost_at_tip": -2.3,
+        "thr_before": 18.8
+      },
+      {
+        "tip_in_index": 45529,
+        "t_s": 455.29,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1373.0,
+        "boost_at_tip": 18.7,
+        "thr_before": 46.4
+      },
+      {
+        "tip_in_index": 55611,
+        "t_s": 556.11,
+        "status": "ok",
+        "T90_ms": 1600.0,
+        "rpm": 1422.0,
+        "boost_at_tip": 4.7,
+        "thr_before": 17.5
+      },
+      {
+        "tip_in_index": 56074,
+        "t_s": 560.74,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1571.0,
+        "boost_at_tip": 8.7,
+        "thr_before": 18.8
+      },
+      {
+        "tip_in_index": 60363,
+        "t_s": 603.63,
+        "status": "ok",
+        "T90_ms": 1670.0,
+        "rpm": 1526.0,
+        "boost_at_tip": 13.7,
+        "thr_before": 17.8
+      },
+      {
+        "tip_in_index": 63799,
+        "t_s": 637.99,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1310.0,
+        "boost_at_tip": 8.7,
+        "thr_before": 23.1
+      },
+      {
+        "tip_in_index": 64396,
+        "t_s": 643.96,
+        "status": "ok",
+        "T90_ms": 1610.0,
+        "rpm": 1339.0,
+        "boost_at_tip": 10.7,
+        "thr_before": 38.5
+      },
+      {
+        "tip_in_index": 69106,
+        "t_s": 691.06,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1702.0,
+        "boost_at_tip": 12.7,
+        "thr_before": 35.5
+      },
+      {
+        "tip_in_index": 70500,
+        "t_s": 705.0,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1990.0,
+        "boost_at_tip": 23.7,
+        "thr_before": 21.8
+      },
+      {
+        "tip_in_index": 76089,
+        "t_s": 760.89,
+        "status": "window_too_short",
+        "T90_ms": null,
+        "rpm": 1632.0,
+        "boost_at_tip": 7.7,
+        "thr_before": 22.1
+      },
+      {
+        "tip_in_index": 76327,
+        "t_s": 763.27,
+        "status": "ok",
+        "T90_ms": 1640.0,
+        "rpm": 1358.0,
+        "boost_at_tip": 19.7,
+        "thr_before": 19.5
+      },
+      {
+        "tip_in_index": 84288,
+        "t_s": 842.88,
+        "status": "not_settled",
+        "T90_ms": null,
+        "rpm": 1420.0,
+        "boost_at_tip": -5.3,
+        "thr_before": 23.9
+      },
+      {
+        "tip_in_index": 96658,
+        "t_s": 966.58,
+        "status": "no_rise",
+        "T90_ms": null,
+        "rpm": 1693.0,
+        "boost_at_tip": 21.7,
+        "thr_before": 19.6
+      }
+    ]
+  },
+  "accuracy_on_real_data": null,
+  "accuracy_refused": true,
+  "native_hz": 10.2,
+  "cost_of_rate": [
+    {
+      "condition": "100 Hz, full precision (control)",
+      "n_events": 397,
+      "r2": 0.45,
+      "mae": 409.9,
+      "r2_ci": [
+        0.338,
+        0.536
+      ]
+    },
+    {
+      "condition": "10.2 Hz only",
+      "n_events": 396,
+      "r2": 0.219,
+      "mae": 448.4,
+      "r2_ci": [
+        0.03,
+        0.367
+      ]
+    },
+    {
+      "condition": "quantised to PID resolution only",
+      "n_events": 399,
+      "r2": 0.447,
+      "mae": 411.6,
+      "r2_ci": [
+        0.325,
+        0.538
+      ]
+    },
+    {
+      "condition": "10.2 Hz + quantised (a real dongle)",
+      "n_events": 389,
+      "r2": 0.251,
+      "mae": 437.8,
+      "r2_ci": [
+        0.036,
+        0.415
+      ]
+    }
+  ],
+  "cost_of_missing_channels": {
+    "n_all": 23,
+    "n_obd": 16,
+    "lost": {
+      "f_exhaust_t": [
+        "ExhaustTemp"
+      ],
+      "f_fuel_pw": [
+        "FuelPW_ms"
+      ],
+      "f_spool_ratio": [
+        "TurboSpeed"
+      ],
+      "f_turbo": [
+        "TurboSpeed"
+      ],
+      "f_turbo_decay": [
+        "TurboSpeed"
+      ],
+      "f_turbo_slope_1s": [
+        "TurboSpeed"
+      ],
+      "f_wastegate": [
+        "WastegatePos"
+      ]
+    },
+    "all": {
+      "r2": 0.45,
+      "mae": 409.9,
+      "r2_ci": [
+        0.338,
+        0.536
+      ]
+    },
+    "obd": {
+      "r2": 0.447,
+      "mae": 411.6,
+      "r2_ci": [
+        0.321,
+        0.547
+      ]
+    },
+    "paired": {
+      "diff": -0.004,
+      "ci": [
+        -0.053,
+        0.047
+      ],
+      "excludes_zero": false
+    }
+  },
+  "realistic_ceiling": {
+    "n_events": 389,
+    "n_features": 16,
+    "hz": 10.2,
+    "r2": 0.263,
+    "mae": 436.6,
+    "r2_ci": [
+      0.089,
+      0.421
+    ]
+  }
+}
