@@ -1,28 +1,96 @@
-# Python cache
+# ─────────────────────────────────────────────────────────────
+#  Working notes, research and AI-assistant files — keep local
+# ─────────────────────────────────────────────────────────────
+docs/
+notes/
+NOTES.md
+TODO.md
+scratch/
+scratchpad/
+*.notes.md
+research/
+
+# AI coding assistants / agents
+.claude/
+.claude.json
+CLAUDE.md
+CLAUDE.local.md
+.cursor/
+.cursorrules
+.aider*
+.github/copilot-instructions.md
+.continue/
+.windsurfrules
+
+# ─────────────────────────────────────────────────────────────
+#  Course submissions and review decks
+#  (these contain student names and registration numbers —
+#   never commit them to a public repository)
+# ─────────────────────────────────────────────────────────────
+*.pptx
+*.ppt
+*.docx
+*.doc
+*.pdf
+
+# ─────────────────────────────────────────────────────────────
+#  Generated data and model artefacts (all regenerable)
+# ─────────────────────────────────────────────────────────────
+*.csv
+*.tsv
+*.parquet
+
+*.pkl
+*.joblib
+*.keras
+*.h5
+*.pt
+*.pth
+best_model_checkpoint*
+turbo_lag_*_model*
+
+# Figures and reports produced by a run
+*.png
+*.jpg
+*.jpeg
+*.svg
+reports/
+
+# ─────────────────────────────────────────────────────────────
+#  Python
+# ─────────────────────────────────────────────────────────────
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
 
 # Virtual environments
 venv/
+.venv/
 env/
+.env
+.env.*
 
-# Data files 
-*.csv
+# Editor scratch files
+tempCodeRunnerFile.py
 
-# ML models 
-*.pkl
-*.joblib
+# ─────────────────────────────────────────────────────────────
+#  Archives
+# ─────────────────────────────────────────────────────────────
+*.zip
+*.tar
+*.gz
+*.7z
+*.rar
 
-# Plots / outputs
-*.png
-*.jpg
-
-# OS files
+# ─────────────────────────────────────────────────────────────
+#  OS and IDE
+# ─────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
-
-# IDE
+desktop.ini
 .vscode/
 .idea/
 
