@@ -1,0 +1,271 @@
+{
+  "provenance": {
+    "timestamp_utc": "2026-12-08T16:21:06+00:00",
+    "seed": 42,
+    "commit": "660b9cc11d7e69caa6efb51d9a1b0345abdd9a7a",
+    "tree_dirty": true,
+    "dataset_md5": "bd7bb2bb44bd9012d492cc33abeaa9ce",
+    "embargo_samples": 800,
+    "n_bootstrap": 2000
+  },
+  "n_events": 397,
+  "n_features": 23,
+  "features": [
+    "f_speed",
+    "f_gear_ratio",
+    "f_accel",
+    "f_rpm",
+    "f_rpm_slope_1s",
+    "f_rpm_std_1s",
+    "f_turbo",
+    "f_turbo_slope_1s",
+    "f_turbo_decay",
+    "f_spool_ratio",
+    "f_boost",
+    "f_boost_mean_1s",
+    "f_boost_slope_1s",
+    "f_manifold",
+    "f_fill_gap",
+    "f_exhaust_t",
+    "f_fuel_pw",
+    "f_wastegate",
+    "f_intake_t",
+    "f_thr_mean_2s",
+    "f_low_thr_frac",
+    "f_thr_before",
+    "f_thr_step"
+  ],
+  "target": "T90_ms",
+  "split_info": {
+    "leave-one-session-out": {
+      "n_folds": 12,
+      "n_train_total": 4367,
+      "n_test_total": 397,
+      "embargo_dropped": null
+    },
+    "chronological + embargo": {
+      "n_folds": 1,
+      "n_train_total": 274,
+      "n_test_total": 123,
+      "embargo_dropped": 0
+    },
+    "random row split (what v1 did)": {
+      "n_folds": 1,
+      "n_train_total": 277,
+      "n_test_total": 120,
+      "embargo_dropped": null
+    }
+  },
+  "results": {
+    "leave-one-session-out": [
+      {
+        "r2": -0.014073665540980551,
+        "mae": 619.3698543001559,
+        "rmse": 813.1758740891269,
+        "r2_ci": [
+          -0.056981416393984866,
+          -0.0049384466294065295
+        ],
+        "mae_ci": [
+          547.3734257236613,
+          691.1739801305202
+        ],
+        "name": "mean of training fold",
+        "baseline": true,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": -0.15517352398640494,
+        "mae": 558.0352644836272,
+        "rmse": 867.907309703505,
+        "r2_ci": [
+          -0.2942930737566996,
+          -0.058256359148826306
+        ],
+        "mae_ci": [
+          496.2424841772152,
+          617.4393846649484
+        ],
+        "name": "median of training fold",
+        "baseline": true,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": 0.36375329800017386,
+        "mae": 462.9487540349345,
+        "rmse": 644.1136531852482,
+        "r2_ci": [
+          0.24360703880156304,
+          0.4592275493316086
+        ],
+        "mae_ci": [
+          414.97855460642074,
+          532.8999545764834
+        ],
+        "name": "ridge (scaled in-fold)",
+        "baseline": false,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": 0.4495465550524146,
+        "mae": 409.86240002339497,
+        "rmse": 599.1147747830128,
+        "r2_ci": [
+          0.3381782972280593,
+          0.5357414541463549
+        ],
+        "mae_ci": [
+          374.1767024333919,
+          453.7364271943492
+        ],
+        "name": "gradient boosting",
+        "baseline": false,
+        "n_scored": 397,
+        "n_train": 4367
+      }
+    ],
+    "chronological + embargo": [
+      {
+        "r2": -0.06967072315227352,
+        "mae": 555.3492374339803,
+        "rmse": 655.925039109202,
+        "r2_ci": [
+          -0.3217026742686543,
+          -0.001413278023336888
+        ],
+        "mae_ci": [
+          467.36651004987476,
+          644.3645052398713
+        ],
+        "name": "mean of training fold",
+        "baseline": true,
+        "n_scored": 123,
+        "n_train": 274
+      },
+      {
+        "r2": -0.07653046417523268,
+        "mae": 447.479674796748,
+        "rmse": 658.0248840032417,
+        "r2_ci": [
+          -0.24300843292333055,
+          -0.0024216103642836794
+        ],
+        "mae_ci": [
+          357.2316913129761,
+          542.4642857142856
+        ],
+        "name": "median of training fold",
+        "baseline": true,
+        "n_scored": 123,
+        "n_train": 274
+      },
+      {
+        "r2": 0.11362151760534744,
+        "mae": 435.60121441452804,
+        "rmse": 597.0885698599604,
+        "r2_ci": [
+          -0.5040449371826112,
+          0.4849881186220777
+        ],
+        "mae_ci": [
+          353.05499937962696,
+          541.3325487921816
+        ],
+        "name": "ridge (scaled in-fold)",
+        "baseline": false,
+        "n_scored": 123,
+        "n_train": 274
+      },
+      {
+        "r2": 0.3719254239233517,
+        "mae": 355.4254457223485,
+        "rmse": 502.6142091344877,
+        "r2_ci": [
+          0.10413498309713912,
+          0.5657765473291944
+        ],
+        "mae_ci": [
+          278.40158825636286,
+          436.532510392033
+        ],
+        "name": "gradient boosting",
+        "baseline": false,
+        "n_scored": 123,
+        "n_train": 274
+      }
+    ],
+    "random row split (what v1 did)": [
+      {
+        "r2": -0.007985959950147725,
+        "mae": 581.6341756919376,
+        "rmse": 783.9048211670648,
+        "r2_ci": [
+          -0.044445745770107535,
+          -3.055793143740863e-05
+        ],
+        "mae_ci": [
+          437.81790812520677,
+          744.2994695813992
+        ],
+        "name": "mean of training fold",
+        "baseline": true,
+        "n_scored": 120,
+        "n_train": 277
+      },
+      {
+        "r2": -0.22415498153367475,
+        "mae": 555.1666666666666,
+        "rmse": 863.8817434502633,
+        "r2_ci": [
+          -0.31025579025098016,
+          -0.156250539748031
+        ],
+        "mae_ci": [
+          412.56262905604723,
+          717.7889639639639
+        ],
+        "name": "median of training fold",
+        "baseline": true,
+        "n_scored": 120,
+        "n_train": 277
+      },
+      {
+        "r2": 0.37270511868407097,
+        "mae": 443.1871368042951,
+        "rmse": 618.403538358686,
+        "r2_ci": [
+          0.008843983561185752,
+          0.5888938809658855
+        ],
+        "mae_ci": [
+          345.95087793227634,
+          561.0617095217589
+        ],
+        "name": "ridge (scaled in-fold)",
+        "baseline": false,
+        "n_scored": 120,
+        "n_train": 277
+      },
+      {
+        "r2": 0.4078379060845002,
+        "mae": 410.68505592471934,
+        "rmse": 600.8366218882084,
+        "r2_ci": [
+          0.13877243731544692,
+          0.5418065554500975
+        ],
+        "mae_ci": [
+          340.3914151785406,
+          492.28763829096846
+        ],
+        "name": "gradient boosting",
+        "baseline": false,
+        "n_scored": 120,
+        "n_train": 277
+      }
+    ]
+  }
+}

@@ -49,12 +49,17 @@ CLAUDE.local.md
 best_model_checkpoint*
 turbo_lag_*_model*
 
-# Figures and reports produced by a run
+# Figures produced by a run.
+# reports/ itself is NOT ignored: from Phase 4 it carries reports/metrics.json,
+# which is committed so a result is reviewable without re-running anything.
 *.png
 *.jpg
 *.jpeg
 *.svg
-reports/
+
+# ...with one exception: the Phase 6 replay figure is embedded in the README,
+# so it ships with the repo rather than leaving a broken image on GitHub.
+!v2/reports/phase6_replay.png
 
 # ─────────────────────────────────────────────────────────────
 #  Python

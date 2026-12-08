@@ -1,0 +1,419 @@
+{
+  "provenance": {
+    "timestamp_utc": "2026-12-08T16:22:27+00:00",
+    "seed": 42,
+    "commit": "660b9cc11d7e69caa6efb51d9a1b0345abdd9a7a",
+    "tree_dirty": true,
+    "dataset_md5": "bd7bb2bb44bd9012d492cc33abeaa9ce",
+    "embargo_samples": 800,
+    "n_bootstrap": 2000
+  },
+  "session": 0,
+  "n_train_events": 361,
+  "summary": {
+    "n_events": 44,
+    "n_scored": 36,
+    "mae_ms": 401.9,
+    "r2": 0.206,
+    "mean_actual_ms": 1023.3,
+    "mean_predicted_ms": 1055.3
+  },
+  "events": [
+    {
+      "tip_in_index": 997,
+      "t_s": 9.97,
+      "predicted_ms": 2142.9,
+      "actual_ms": null,
+      "status": "window_too_short",
+      "rpm": 2027.0,
+      "speed": 11.2
+    },
+    {
+      "tip_in_index": 1259,
+      "t_s": 12.59,
+      "predicted_ms": 3278.8,
+      "actual_ms": null,
+      "status": "not_settled",
+      "rpm": 2408.0,
+      "speed": 13.6
+    },
+    {
+      "tip_in_index": 3827,
+      "t_s": 38.27,
+      "predicted_ms": 1433.6,
+      "actual_ms": 820.0,
+      "status": "ok",
+      "rpm": 1762.0,
+      "speed": 28.3
+    },
+    {
+      "tip_in_index": 4749,
+      "t_s": 47.49,
+      "predicted_ms": 2362.9,
+      "actual_ms": 2210.0,
+      "status": "ok",
+      "rpm": 1656.0,
+      "speed": 27.7
+    },
+    {
+      "tip_in_index": 5814,
+      "t_s": 58.14,
+      "predicted_ms": 2057.1,
+      "actual_ms": 1190.0,
+      "status": "ok",
+      "rpm": 3889.0,
+      "speed": 32.0
+    },
+    {
+      "tip_in_index": 7253,
+      "t_s": 72.53,
+      "predicted_ms": 610.8,
+      "actual_ms": 3050.0,
+      "status": "ok",
+      "rpm": 5051.0,
+      "speed": 41.3
+    },
+    {
+      "tip_in_index": 8253,
+      "t_s": 82.53,
+      "predicted_ms": 250.0,
+      "actual_ms": 450.0,
+      "status": "ok",
+      "rpm": 4772.0,
+      "speed": 39.1
+    },
+    {
+      "tip_in_index": 9354,
+      "t_s": 93.54,
+      "predicted_ms": 199.5,
+      "actual_ms": 320.0,
+      "status": "ok",
+      "rpm": 4957.0,
+      "speed": 40.8
+    },
+    {
+      "tip_in_index": 10681,
+      "t_s": 106.81,
+      "predicted_ms": 522.2,
+      "actual_ms": 590.0,
+      "status": "ok",
+      "rpm": 2636.0,
+      "speed": 43.9
+    },
+    {
+      "tip_in_index": 14166,
+      "t_s": 141.66,
+      "predicted_ms": 1313.6,
+      "actual_ms": 1490.0,
+      "status": "ok",
+      "rpm": 2185.0,
+      "speed": 35.2
+    },
+    {
+      "tip_in_index": 14748,
+      "t_s": 147.48,
+      "predicted_ms": 1843.8,
+      "actual_ms": 1890.0,
+      "status": "ok",
+      "rpm": 3447.0,
+      "speed": 37.6
+    },
+    {
+      "tip_in_index": 16085,
+      "t_s": 160.85,
+      "predicted_ms": 542.0,
+      "actual_ms": 710.0,
+      "status": "ok",
+      "rpm": 2400.0,
+      "speed": 39.8
+    },
+    {
+      "tip_in_index": 17116,
+      "t_s": 171.16,
+      "predicted_ms": 2135.9,
+      "actual_ms": 2270.0,
+      "status": "ok",
+      "rpm": 3007.0,
+      "speed": 40.9
+    },
+    {
+      "tip_in_index": 18659,
+      "t_s": 186.59,
+      "predicted_ms": 698.1,
+      "actual_ms": 570.0,
+      "status": "ok",
+      "rpm": 3097.0,
+      "speed": 41.6
+    },
+    {
+      "tip_in_index": 19569,
+      "t_s": 195.69,
+      "predicted_ms": 618.5,
+      "actual_ms": null,
+      "status": "not_settled",
+      "rpm": 2413.0,
+      "speed": 39.9
+    },
+    {
+      "tip_in_index": 21094,
+      "t_s": 210.94,
+      "predicted_ms": 566.6,
+      "actual_ms": 560.0,
+      "status": "ok",
+      "rpm": 2495.0,
+      "speed": 40.5
+    },
+    {
+      "tip_in_index": 22605,
+      "t_s": 226.05,
+      "predicted_ms": 888.6,
+      "actual_ms": 750.0,
+      "status": "ok",
+      "rpm": 2255.0,
+      "speed": 37.1
+    },
+    {
+      "tip_in_index": 25471,
+      "t_s": 254.71,
+      "predicted_ms": 947.1,
+      "actual_ms": 870.0,
+      "status": "ok",
+      "rpm": 2342.0,
+      "speed": 38.3
+    },
+    {
+      "tip_in_index": 26641,
+      "t_s": 266.41,
+      "predicted_ms": 3133.7,
+      "actual_ms": null,
+      "status": "window_too_short",
+      "rpm": 2233.0,
+      "speed": 36.5
+    },
+    {
+      "tip_in_index": 27044,
+      "t_s": 270.44,
+      "predicted_ms": 1601.7,
+      "actual_ms": 1400.0,
+      "status": "ok",
+      "rpm": 2168.0,
+      "speed": 36.0
+    },
+    {
+      "tip_in_index": 28676,
+      "t_s": 286.76,
+      "predicted_ms": 810.8,
+      "actual_ms": 630.0,
+      "status": "ok",
+      "rpm": 2295.0,
+      "speed": 38.1
+    },
+    {
+      "tip_in_index": 29856,
+      "t_s": 298.56,
+      "predicted_ms": 949.7,
+      "actual_ms": 1380.0,
+      "status": "ok",
+      "rpm": 2299.0,
+      "speed": 38.1
+    },
+    {
+      "tip_in_index": 31168,
+      "t_s": 311.68,
+      "predicted_ms": 850.2,
+      "actual_ms": 470.0,
+      "status": "ok",
+      "rpm": 3679.0,
+      "speed": 40.2
+    },
+    {
+      "tip_in_index": 32547,
+      "t_s": 325.47,
+      "predicted_ms": 558.5,
+      "actual_ms": 760.0,
+      "status": "ok",
+      "rpm": 2551.0,
+      "speed": 41.5
+    },
+    {
+      "tip_in_index": 33391,
+      "t_s": 333.91,
+      "predicted_ms": 955.0,
+      "actual_ms": 650.0,
+      "status": "ok",
+      "rpm": 2450.0,
+      "speed": 40.4
+    },
+    {
+      "tip_in_index": 34806,
+      "t_s": 348.06,
+      "predicted_ms": 3177.8,
+      "actual_ms": null,
+      "status": "no_rise",
+      "rpm": 2885.0,
+      "speed": 39.1
+    },
+    {
+      "tip_in_index": 35753,
+      "t_s": 357.53,
+      "predicted_ms": 821.8,
+      "actual_ms": 890.0,
+      "status": "ok",
+      "rpm": 2168.0,
+      "speed": 35.6
+    },
+    {
+      "tip_in_index": 37107,
+      "t_s": 371.07,
+      "predicted_ms": 902.0,
+      "actual_ms": 720.0,
+      "status": "ok",
+      "rpm": 2099.0,
+      "speed": 35.2
+    },
+    {
+      "tip_in_index": 40783,
+      "t_s": 407.83,
+      "predicted_ms": 1078.9,
+      "actual_ms": 2240.0,
+      "status": "ok",
+      "rpm": 1524.0,
+      "speed": 25.2
+    },
+    {
+      "tip_in_index": 41608,
+      "t_s": 416.08,
+      "predicted_ms": 2290.9,
+      "actual_ms": 900.0,
+      "status": "ok",
+      "rpm": 3580.0,
+      "speed": 29.2
+    },
+    {
+      "tip_in_index": 42691,
+      "t_s": 426.91,
+      "predicted_ms": 1005.8,
+      "actual_ms": 1060.0,
+      "status": "ok",
+      "rpm": 1806.0,
+      "speed": 29.0
+    },
+    {
+      "tip_in_index": 44224,
+      "t_s": 442.24,
+      "predicted_ms": 1207.3,
+      "actual_ms": null,
+      "status": "window_too_short",
+      "rpm": 3992.0,
+      "speed": 32.9
+    },
+    {
+      "tip_in_index": 44693,
+      "t_s": 446.93,
+      "predicted_ms": 1801.3,
+      "actual_ms": 660.0,
+      "status": "ok",
+      "rpm": 4164.0,
+      "speed": 34.1
+    },
+    {
+      "tip_in_index": 45314,
+      "t_s": 453.14,
+      "predicted_ms": 1157.2,
+      "actual_ms": 390.0,
+      "status": "ok",
+      "rpm": 4867.0,
+      "speed": 40.0
+    },
+    {
+      "tip_in_index": 46844,
+      "t_s": 468.44,
+      "predicted_ms": 659.2,
+      "actual_ms": 320.0,
+      "status": "ok",
+      "rpm": 5099.0,
+      "speed": 41.6
+    },
+    {
+      "tip_in_index": 48256,
+      "t_s": 482.56,
+      "predicted_ms": 422.4,
+      "actual_ms": 430.0,
+      "status": "ok",
+      "rpm": 5107.0,
+      "speed": 41.7
+    },
+    {
+      "tip_in_index": 48901,
+      "t_s": 489.01,
+      "predicted_ms": 184.5,
+      "actual_ms": 350.0,
+      "status": "ok",
+      "rpm": 5201.0,
+      "speed": 42.3
+    },
+    {
+      "tip_in_index": 50259,
+      "t_s": 502.59,
+      "predicted_ms": 1209.4,
+      "actual_ms": 390.0,
+      "status": "ok",
+      "rpm": 5423.0,
+      "speed": 44.6
+    },
+    {
+      "tip_in_index": 52114,
+      "t_s": 521.14,
+      "predicted_ms": 378.1,
+      "actual_ms": 260.0,
+      "status": "ok",
+      "rpm": 5448.0,
+      "speed": 44.8
+    },
+    {
+      "tip_in_index": 54241,
+      "t_s": 542.41,
+      "predicted_ms": 616.6,
+      "actual_ms": 650.0,
+      "status": "ok",
+      "rpm": 2447.0,
+      "speed": 39.9
+    },
+    {
+      "tip_in_index": 56398,
+      "t_s": 563.98,
+      "predicted_ms": 2048.2,
+      "actual_ms": null,
+      "status": "no_rise",
+      "rpm": 2188.0,
+      "speed": 35.7
+    },
+    {
+      "tip_in_index": 57184,
+      "t_s": 571.84,
+      "predicted_ms": 1364.2,
+      "actual_ms": 2130.0,
+      "status": "ok",
+      "rpm": 2017.0,
+      "speed": 33.0
+    },
+    {
+      "tip_in_index": 58114,
+      "t_s": 581.14,
+      "predicted_ms": 1654.9,
+      "actual_ms": null,
+      "status": "not_settled",
+      "rpm": 3482.0,
+      "speed": 38.0
+    },
+    {
+      "tip_in_index": 59392,
+      "t_s": 593.92,
+      "predicted_ms": 2000.6,
+      "actual_ms": 2420.0,
+      "status": "ok",
+      "rpm": 3339.0,
+      "speed": 36.5
+    }
+  ]
+}

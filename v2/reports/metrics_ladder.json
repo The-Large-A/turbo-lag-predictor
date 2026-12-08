@@ -1,0 +1,217 @@
+{
+  "provenance": {
+    "timestamp_utc": "2026-12-08T16:22:17+00:00",
+    "seed": 42,
+    "commit": "660b9cc11d7e69caa6efb51d9a1b0345abdd9a7a",
+    "tree_dirty": true,
+    "dataset_md5": "bd7bb2bb44bd9012d492cc33abeaa9ce",
+    "embargo_samples": 800,
+    "n_bootstrap": 2000
+  },
+  "scheme": "leave-one-session-out",
+  "n_events": 397,
+  "features": [
+    "f_speed",
+    "f_gear_ratio",
+    "f_accel",
+    "f_rpm",
+    "f_rpm_slope_1s",
+    "f_rpm_std_1s",
+    "f_turbo",
+    "f_turbo_slope_1s",
+    "f_turbo_decay",
+    "f_spool_ratio",
+    "f_boost",
+    "f_boost_mean_1s",
+    "f_boost_slope_1s",
+    "f_manifold",
+    "f_fill_gap",
+    "f_exhaust_t",
+    "f_fuel_pw",
+    "f_wastegate",
+    "f_intake_t",
+    "f_thr_mean_2s",
+    "f_low_thr_frac",
+    "f_thr_before",
+    "f_thr_step"
+  ],
+  "results": {
+    "leave-one-session-out": [
+      {
+        "r2": -0.014073665540980551,
+        "mae": 619.3698543001559,
+        "rmse": 813.1758740891269,
+        "r2_ci": [
+          -0.056981416393984866,
+          -0.0049384466294065295
+        ],
+        "mae_ci": [
+          547.3734257236613,
+          691.1739801305202
+        ],
+        "name": "mean of training fold",
+        "baseline": true,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": -0.15517352398640494,
+        "mae": 558.0352644836272,
+        "rmse": 867.907309703505,
+        "r2_ci": [
+          -0.2942930737566996,
+          -0.058256359148826306
+        ],
+        "mae_ci": [
+          496.2424841772152,
+          617.4393846649484
+        ],
+        "name": "median of training fold",
+        "baseline": true,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": 0.20689331883553852,
+        "mae": 539.5077710701589,
+        "rmse": 719.143462950227,
+        "r2_ci": [
+          0.1252844053553288,
+          0.26311391317618155
+        ],
+        "mae_ci": [
+          478.62721654388804,
+          610.2554057350346
+        ],
+        "name": "best single feature",
+        "baseline": true,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": -0.48888748445269536,
+        "mae": 637.7430036666292,
+        "rmse": 985.3276555832007,
+        "r2_ci": [
+          -0.7620444415281193,
+          -0.2525309360221602
+        ],
+        "mae_ci": [
+          534.3302323584285,
+          738.913595164633
+        ],
+        "name": "physics, 0 fitted params",
+        "baseline": true,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": 0.0766733572889815,
+        "mae": 578.406694915627,
+        "rmse": 775.9387065203196,
+        "r2_ci": [
+          -0.0016791135985444294,
+          0.13030804456656916
+        ],
+        "mae_ci": [
+          498.22639333691956,
+          655.286559591193
+        ],
+        "name": "physics, 3 fitted params",
+        "baseline": false,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": 0.36375329800017386,
+        "mae": 462.9487540349345,
+        "rmse": 644.1136531852482,
+        "r2_ci": [
+          0.24360703880156304,
+          0.4592275493316086
+        ],
+        "mae_ci": [
+          414.97855460642074,
+          532.8999545764834
+        ],
+        "name": "ridge, 23 features",
+        "baseline": false,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": 0.4495465550524146,
+        "mae": 409.86240002339497,
+        "rmse": 599.1147747830128,
+        "r2_ci": [
+          0.3381782972280593,
+          0.5357414541463549
+        ],
+        "mae_ci": [
+          374.1767024333919,
+          453.7364271943492
+        ],
+        "name": "gradient boosting",
+        "baseline": false,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": 0.4587035222818483,
+        "mae": 404.3980602037619,
+        "rmse": 594.1106442568735,
+        "r2_ci": [
+          0.3430880868438431,
+          0.5451825279629334
+        ],
+        "mae_ci": [
+          366.85807920602684,
+          447.502995476713
+        ],
+        "name": "grey-box: physics + GBT",
+        "baseline": false,
+        "n_scored": 397,
+        "n_train": 4367
+      },
+      {
+        "r2": 0.31580030451400476,
+        "mae": 412.90832796264954,
+        "rmse": 667.9457196304057,
+        "r2_ci": [
+          -0.014019098818944902,
+          0.5081784138381336
+        ],
+        "mae_ci": [
+          349.4189283956522,
+          485.7828212529068
+        ],
+        "name": "1-D CNN on raw window",
+        "baseline": false,
+        "n_scored": 397,
+        "n_train": 4367
+      }
+    ]
+  },
+  "comparison": {
+    "top": "grey-box: physics + GBT",
+    "runner_up": "gradient boosting",
+    "bar": "best single feature",
+    "top_vs_runner": {
+      "diff": 0.008586560368982279,
+      "ci": [
+        -0.027204067483609214,
+        0.045408514958217086
+      ],
+      "excludes_zero": false
+    },
+    "top_vs_bar": {
+      "diff": 0.25142431070061083,
+      "ci": [
+        0.16221290961663903,
+        0.33987874964613624
+      ],
+      "excludes_zero": true
+    },
+    "verdict": "grey-box: physics + GBT and gradient boosting are tied"
+  }
+}

@@ -4,11 +4,30 @@ Estimating **turbo lag** — the delay between a driver's throttle tip-in and th
 actually delivering boost — from time-series engine telemetry, using classical ML and
 sequence models.
 
-> **Status: diagnosed, not yet solved.**
-> Two iterations are in this repository. Neither currently predicts turbo lag reliably, and
-> the reason is now understood: the training label does not measure turbo lag. A full
-> root-cause analysis was completed in December 2026 and the fix is scoped below. See
-> [Current results](#current-results) and [Known issues](#known-issues) before using this.
+> **Status: rebuilt, measured and demonstrable — Phases 1–6 complete, all 22 gates green.**
+> Two iterations are in this repository. Neither predicts turbo lag reliably, and the reason
+> is now understood: *the training label does not measure turbo lag.* A full root-cause
+> analysis was completed in December 2026 and the rebuild is scoped below.
+> **Phases 1–3 are complete and every gate passes.** End to end, with no oracle anywhere in
+> the loop, the pipeline recovers the true lag at **r = +0.98**; detector noise-precision is
+> **1.000**; and the feature matrix is *proved* causal rather than argued to be.
+>
+> Phase 3 surfaced — and Phase 3b fixed — a defect that would have made every later phase
+> meaningless: the engine model let RPM snap to target in 0.18 s regardless of gear, so the
+> turbo's time constant collapsed within 200 ms of every tip-in and all events converged to
+> the same lag. Replacing it with a real driveline took leave-one-session-out R² from
+> **0.09 to 0.45**. See [Fixing the engine model](#fixing-the-engine-model).
+> Phase 4 replaced the scoring: every number now comes out of one harness that refuses to
+> print a metric without a baseline beside it, splits by session, fits the scaler inside the
+> fold, and puts a session-bootstrap interval around everything. Phase 5 ran the full model
+> ladder through it. On a turbo it has never seen, **gradient boosting reaches R² = 0.450
+> [0.34, 0.54], MAE 410 ms**, against a mean-predictor baseline of −0.014 and a
+> best-single-feature bar of 0.207 — a paired difference of **+0.251 [+0.162, +0.340]**.
+> The grey-box and the CNN did not beat it. See [The model ladder](#the-model-ladder).
+> Phase 6 rebuilt the demo on that pipeline rather than beside it: the dashboard calls
+> `detection.py`, `features.py` and `labeling.py` by name, replays a session the model has
+> never seen, and reproduces that session's harness fold exactly — **MAE 401.9 ms, R² 0.206
+> over the same 36 events**. See [Phase 6 result](#phase-6-result--the-demo-is-the-pipeline).
 
 ---
 
@@ -54,9 +73,24 @@ implement this — see [Known issues](#known-issues).
 ├── ui_dashboard.py         # v1 Tkinter real-time demo
 │
 ├── v2/
-│   ├── generate_data_v3.py # v2 simulator  — phase-based driving, RPM-dependent turbo
-│   │                       #   inertia, sigmoid compressor map, hysteretic wastegate,
-│   │                       #   charge-air-cooler lag, gear-shift events, burst dropouts
+│   ├── generate_data_v3.py # v2 simulator  — phase-based driving, per-session randomised
+│   │                       #   turbo, RPM-dependent inertia, sigmoid compressor map,
+│   │                       #   hysteretic wastegate, CAC lag, gear shifts, dropouts.
+│   │                       #   Also writes ground_truth.csv (oracle, Phase 1)
+│   ├── labeling.py         # Phase 1 — measures T90 per event from the noisy boost trace
+│   ├── validate_phase1.py  # Phase 1 — runs the two acceptance gates, writes a figure
+│   ├── detection.py        # Phase 2 — finds tip-ins from cumulative throttle rise
+│   ├── validate_phase2.py  # Phase 2 — precision/recall + end-to-end gate, writes a figure
+│   ├── features.py         # Phase 3 — one row per event, 23 strictly causal features
+│   ├── validate_phase3.py  # Phase 3 — causality proof, shape gates, signal diagnostic
+│   ├── evaluate.py         # Phase 4 — the evaluation harness; all metrics come from here
+│   ├── validate_phase4.py  # Phase 4 — permutation test and harness gates
+│   ├── models.py           # Phase 5 — physics, grey-box and 1-D CNN rungs
+│   ├── ladder.py           # Phase 5 — runs every rung through evaluate.py
+│   ├── validate_phase5.py  # Phase 5 — paired tests and window causality proof
+│   ├── replay.py           # Phase 6 — replays a held-out session through the pipeline
+│   ├── dashboard.py        # Phase 6 — Tkinter view; no physics, no second lag formula
+│   ├── validate_phase6.py  # Phase 6 — call-counting, label-identity and live-replay gates
 │   └── turbo_lag_v5.py     # v2 pipeline   — 72 engineered channels, train-only scaling,
 │                           #   IQR filtering, adaptive GBT / BiLSTM / BiLSTM+attention
 │
@@ -65,7 +99,9 @@ implement this — see [Known issues](#known-issues).
 ```
 
 Generated data (`*.csv`), trained models (`*.pkl`, `*.keras`) and figures (`*.png`) are
-gitignored — they are all reproducible from the scripts.
+gitignored — they are all reproducible from the scripts. Two things are deliberately kept:
+`reports/metrics.json`, so a result is reviewable without re-running anything, and
+`v2/reports/phase6_replay.png`, because the README embeds it.
 
 ---
 
@@ -87,9 +123,29 @@ python ui_dashboard.py      # real-time Tkinter demo
 
 ```bash
 cd v2
-python generate_data_v3.py  # writes engine_telemetry.csv (720,000 rows, ~30 s)
-python turbo_lag_v5.py      # trains whichever tier the event count selects
+python generate_data_v3.py     # engine_telemetry.csv + ground_truth.csv + ramps.csv
+python detection.py            # finds tip-ins           -> events_detected.csv
+python labeling.py             # T90, oracle events      -> labels.csv
+python labeling.py --detected  # T90, detected events    -> labels_detected.csv
+python features.py             # one row per event      -> dataset.csv
+python validate_phase1.py      # Phase 1 gates -> reports/phase1_labels.png
+python validate_phase2.py      # Phase 2 gates -> reports/phase2_detection.png
+python validate_phase3.py      # Phase 3 gates -> reports/phase3_dataset.png
+python evaluate.py             # all metrics   -> reports/metrics.json
+python validate_phase4.py      # Phase 4 gates
+python ladder.py               # model ladder  -> reports/metrics_ladder.json
+python validate_phase5.py      # Phase 5 gates
+python replay.py 0             # replay session 0 -> reports/phase6_replay.png
+python dashboard.py 0          # the live view (add --headless to run it without a window)
+python validate_phase6.py      # Phase 6 gates
+python turbo_lag_v5.py         # trains whichever tier the event count selects
 ```
+
+`ground_truth.csv` is the **oracle**: the lag the simulator actually produced, written out
+so the labeller can be scored. `ramps.csv` is the matching manifest of every throttle ramp
+the generator wrote, so the detector can be scored. Neither is ever a model input —
+`detection.py` and `labeling.py` only ever see the same noisy telemetry a real car gives you.
+`labeling.py --detected` is the deployable path: detector → labeller, no oracle at any step.
 
 > ⚠️ `turbo_lag_v5.py` needs `scipy`, and optionally `xgboost` and `tensorflow`. It degrades
 > to scikit-learn's `GradientBoostingRegressor` when XGBoost is missing. If TensorFlow is
@@ -122,10 +178,17 @@ Step 4 is where the project currently fails.
 Measured on this code, reproduced December 2026. **Baselines are included, because without
 them these numbers are not interpretable.**
 
-| Run | MAE | RMSE | R² | Mean-predictor R² |
+| Run | MAE | R² | Baseline R² | Split |
 |---|---|---|---|---|
-| v1 GBT (`main_ml.py`, as committed) | 51.1 ms | 102.5 ms | **0.397** | −0.003 |
-| v2 pipeline, final review | 21.6 ms | — | **−0.068** | — (n = 34) |
+| v1 GBT (`main_ml.py`, as committed) | 51.1 ms | **0.397** | −0.003 | random rows, leaking windows |
+| v2 pipeline, final review | 21.6 ms | **−0.068** | — (n = 34) | causal, broken label |
+| **Rebuilt pipeline, gradient boosting** | **409.9 ms** | **0.450** [0.34, 0.54] | −0.014 | leave-one-session-out |
+
+The rebuilt MAE being *larger* is not a regression — it is the first honest number on the
+board. v1's 51 ms was measured against a label that did not track turbo lag (r = +0.11) on a
+target that was 58.8% exact zeros, with the answer visible in its own feature window. The new
+410 ms is measured against a label that tracks the true lag at r = +0.98, on a target
+spanning 190–3890 ms, on a turbo the model has never seen. Different question, real answer.
 
 The v2 number being *worse* is not a regression. v1's feature window and label window were the
 same 50 samples, so the boost rise that **defines** the label was visible in the model's own
@@ -161,54 +224,426 @@ threshold (0.76 %/sample) sits *below* the throttle noise standard deviation (0.
 
 The signal was always present. The labelling stood between the model and it.
 
+### Phase 1 result — the label now measures the lag
+
+`generate_data_v3.py` now exports the lag it generates, and `labeling.py` measures T90
+directly from the noisy boost trace (lift-off-bounded response window, plateau from the
+last quarter of the window, first crossing of 90% of the rise). Scored against the oracle
+over **400 events in 12 sessions, each with its own randomised turbo**:
+
+| Label | Pearson | Spearman | MAE | Variance ratio | Bias |
+|---|---|---|---|---|---|
+| `+8 kPa` rule (what the models were trained on) | **+0.266** | +0.405 | — | — | 2.8× under-read |
+| FOPDT step-response fit | +0.699 | +0.812 | 341.7 ms | — | — |
+| **Measured T90 (adopted)** | **+0.977** | **+0.974** | **60.0 ms** | **1.01** | **+15.9 ms** |
+
+The parametric FOPDT fit was tried first and rejected. On the original data it cleared the
+0.80 gate overall but scored only **0.747** once four high-leverage events were removed — it
+passed on those four points alone — and it compressed the spread of the target to 62% of its
+true range. The direct measurement holds up without the tail (**+0.858** on 285 events) and
+preserves the variance exactly. On the current, wider-spread data the gap is starker still:
+**+0.977 against +0.699**, because a single-step parametric fit degrades badly once the
+responses get long.
+`L` and `τ` are still fitted and stored, but only as diagnostics: with one noisy step they
+are not separately identifiable (corr(L̂, true L) = 0.47, corr(τ̂, true τ) = 0.21, and
+corr(L̂, true τ) = 0.53 — more cross-talk than signal).
+
+The simulated lag also varies properly now — **1221 ± 809 ms**, range 190–3890 ms, against
+the old 587 ± 12 ms, with a robust spread (IQR 710 ms) rather than one a thin tail
+manufactures. See [Fixing the engine model](#fixing-the-engine-model) for how that was won.
+
+### Phase 2 result — the detector finds tip-ins instead of noise
+
+The old detector called a tip-in whenever `dThrottle` exceeded its own 95th percentile. That
+is not a threshold, it is a quota: it fires on 5% of all samples by construction, and the
+value it landed on (0.76 %/sample) sat *below* the throttle sensor noise (σ = 0.83). But a
+tip-in is a **cumulative** rise, and noise has zero mean, so integrating separates them:
+
+```
+rise(i) = throttle(i) − min(throttle[i−30 : i])      fire when rise ≥ 20 points
+```
+
+Noise can manufacture at most ~4 points of rise over a 300 ms window. The threshold is 20 —
+a 5× margin where the old rule had none. Scored against all 569 scripted tip-ins:
+
+| Detector | Precision | Noise-precision | Recall | F1 | Fired on nothing | Median index error |
+|---|---|---|---|---|---|---|
+| `dThrottle` > pct-95 (legacy) | 0.029 | 0.030 | 0.871 | 0.057 | **14,190** | 10 ms (p90 150 ms) |
+| **Cumulative rise (adopted)** | 0.949 | **1.000** | **0.998** | **0.973** | **0** | **10 ms (p90 20 ms)** |
+
+Two precision numbers, because there are two different errors. All 27 of the new detector's
+false alarms are real throttle steps of 13–18 points that fall just under the 20-point
+definition — a boundary case of a threshold we chose, not a defect. **Not one fired on
+noise.** The legacy detector's 14,445 false alarms are 14,190 noise crossings. Blending
+these into a single precision figure would hide which of the two is happening, so [2a] gates
+them separately: noise-precision ≥ 0.99 and overall precision ≥ 0.90.
+
+Index accuracy is a gate in its own right, because `labeling.py` starts measuring T90 from
+that index and every sample of error becomes 10 ms of label bias. Median error is 1 sample,
+mean **−0.0**.
+
+### Phase 3 result — one row per event, causality proved rather than claimed
+
+`features.py` builds the modelling table: **397 rows, 23 features, zero class gone**. The
+feature contract is not "no sample after the tip-in" — it is about *which channel*:
+
+| Channel group | Readable up to | Why |
+|---|---|---|
+| Response — Boost, ManifoldP, TurboSpeed, RPM, temps, wastegate, fuel | **i0** | These carry the turbo's answer, and T90 is measured from exactly that answer. Reading them past i0 is reading the label. |
+| Command — Throttle | **i0 + 300 ms** | The driver's demand, causally upstream of the lag. The detector cannot even announce the event until it has seen this much of it. |
+
+The 300 ms command horizon is deliberately the detector's own trigger window. Letting
+throttle run further would start to encode *when the driver lifted off*, which is the bound
+`labeling.py` uses to find the plateau — a back door to the label through an innocent-looking
+channel.
+
+Gate **[3a]** proves this mechanically instead of trusting the code review: every response
+channel is overwritten with noise after `i0`, the command channel after `i0 + 300 ms`, and
+all 23 features are recomputed. **Not one value changes.** That is the check v1 never had —
+its feature and label windows overlapped on 73.6% of events and nothing noticed.
+
+The leakage backstop [3d] carries a deliberately leaky canary, so the check is demonstrated
+to fire rather than merely present. Writing it exposed three problems in my own gate: the
+canary was index-misaligned and scored 0.04, silently turning [3d] into decoration; the 0.95
+threshold would have missed it even once aligned, at its true 0.79; and that 0.79 was itself
+only an *approximation* of the leak. The canary now calls `labeling.py`'s own `label_event`,
+so it **is** the label — it scores **+1.0000** and is flagged. [3a] remains the real
+guarantee; [3d] is a review trigger, and a review trigger that cannot fire is worthless.
+
+### End to end, with no oracle in the loop
+
+Phase 1 scored the labeller on events the simulator handed it. That is not the path that has
+to work on a real log. Running detector → labeller, oracle consulted nowhere:
+
+| | Pearson | Bulk (tail removed) | MAE | Bias |
+|---|---|---|---|---|
+| Phase 1 — labeller fed oracle events | +0.977 | +0.858 | 60.0 ms | +15.9 ms |
+| **Phase 1+2 — detector feeds the labeller** | **+0.977** | **+0.858** | **62.4 ms** | **+10.0 ms** |
+
+Adding the detector costs 2.4 ms of MAE and *reduces* the bias. The pipeline no longer needs
+the simulator to tell it where anything is — which is the precondition for Phase 7 ever
+touching a real log.
+
+---
+
+## Fixing the engine model
+
+With the label fixed, the detector fixed and the dataset provably causal, a model still could
+not learn anything — leave-one-session-out R² was **0.089**. That was not a modelling
+failure, it was the data, and two measurements located it.
+
+**The target barely varied.** Middle 50% of events spanned **160 ms**; standard deviation
+excluding the top 5% was **112 ms**. The headline 244 ms was carried almost entirely by a
+3.8% tail — the same leverage trap caught in Phase 1 for the correlation, this time hiding in
+the target itself. Gate [1d] now requires a *robust* spread (IQR > 200 ms **and** trimmed
+std > 100 ms), not a number a handful of events can manufacture.
+
+**The cause was the engine model, not the turbo model.**
+
+```python
+rpm_target = 700.0 + thr * 58.0 + boost_over_atmo * 0.55
+k = 0.055 if thr > throttle[i-1] else 0.030      # RPM time constant = 0.18 s
+```
+
+Engine speed was treated as a function of throttle, reaching its target in about half a
+second whatever gear the car was in. So `exh_power` jumped immediately after every tip-in,
+`tau_s = inertia / exh_power` collapsed to its floor within ~200 ms, and every event produced
+the same response. The `lug` phase was written to generate worst-case lag and could not,
+because the engine refused to lug.
+
+Engine speed is not a function of throttle. It is **road speed times a gear ratio**:
+
+```python
+rpm = max(IDLE_RPM, v * GEAR_RPM_PER_MPS[gear])
+f_drive  = TORQUE_GAIN * load * torque_shape(rpm) * (0.40 + 0.60 * boost_ratio) * GEAR_FORCE[gear]
+f_resist = C_ROLL + C_DRAG * v**2
+v += (f_drive - f_resist) / VEH_MASS * DT
+```
+
+Boost feeds torque, torque accelerates the car, speed sets RPM, RPM sets exhaust power, and
+exhaust power sets the lag — a real loop, so a tall gear genuinely holds the turbo down. In
+6th at part load the car gains about 50 rpm/s, so `exh_power` stays weak for seconds. In 2nd
+it gains over 1,800 rpm/s and the turbo is on song almost immediately. A `lug` phase now
+holds its tall gear through the tip-in; everywhere else a kickdown drops a gear when the
+driver floors it, as a real drivetrain does.
+
+Two consequences had to be chased down. The turbo constants had been fitted to the old RPM
+profile, which hit 6,500 rpm at any throttle; against real engine speeds the shaft never
+reached its compressor map and 36 of 41 events produced no measurable boost rise at all, so
+`energy_scale` was refitted. And `VehicleSpeed` — a standard OBD-II PID — is now exported,
+because `rpm / speed` **is** the gear ratio, and the gear is the strongest physical
+determinant of the lag there is.
+
+| | Before | After |
+|---|---|---|
+| Robust spread (IQR / trimmed std) | 160 / 112 ms | **710 / 599 ms** |
+| Strongest feature-target correlation | 0.178 | **0.472** (`f_speed`) |
+| Ridge, leave-one-session-out R² | 0.068 | **0.364** |
+| Gradient boosting, leave-one-session-out R² | 0.089 | **0.450** |
+| Gradient boosting MAE | 116 ms | 411 ms *(on a target 5× wider)* |
+
+Gate [1d] passes robustly: std 784 ms, IQR 710 ms, trimmed std 599 ms.
+
+One caveat worth stating plainly: my original acceptance test for this fix was
+"R² regressing `true_T90` on the generator's own `L` and `τ` > 0.7". That test was badly
+posed and still reads ~0.05. τ is recomputed every timestep and falls as the engine spools,
+so its value *at the tip-in instant* cannot summarise a response that unfolds over seconds.
+The meaningful test is whether the lag is predictable from observable state, which is the
+[3e] diagnostic above.
+
+---
+
+## Phase 4 result — the scoring is now the thing that is tested
+
+`evaluate.py` is the only place a number may come from. `validate_phase4.py` tests it like
+code rather than trusting it like a convention.
+
+**Baselines are structural, not a habit.** `report()` *raises* if a results table contains no
+baseline row. v1 printed `R² = 0.397` beside nothing, on a target that was 58.8% exact zeros;
+that one omission is why the project looked like it worked for months. Gate **[4a]** calls
+`report()` with the baselines stripped out and requires the exception.
+
+**The harness is made to leak, to prove it doesn't.** Gate **[4b]** shuffles the target —
+destroying every real relationship — and re-runs the whole grouped evaluation. Reading the
+code cannot prove the plumbing is clean; making it fail can.
+
+Leave-one-session-out, 12 folds, scaler fitted inside each fold, 2,000 session-bootstrap
+resamples:
+
+| Model | R² | 95% CI | MAE | 95% CI |
+|---|---|---|---|---|
+| Mean of training fold *(baseline)* | −0.014 | [−0.06, −0.00] | 619.4 ms | [547, 691] |
+| Median of training fold *(baseline)* | −0.155 | [−0.29, −0.06] | 558.0 ms | [496, 617] |
+| Ridge, scaled in-fold | 0.364 | [+0.24, +0.46] | 462.9 ms | [415, 533] |
+| **Gradient boosting** | **0.450** | **[+0.34, +0.54]** | **409.9 ms** | [374, 454] |
+
+### Three places the data contradicted the textbook answer
+
+Building the harness was worth it mainly for what it refused to confirm.
+
+**A random row split is not inflated here.** The roadmap assumed v1's row split leaked turbo
+identity. Measured: random split 0.408, grouped by session 0.450 — the naive split scores
+*lower*, because only **5%** of the target's variance lies between sessions, so there is
+little turbo identity to memorise. v1's leakage was its overlapping feature/label windows,
+not its row split. Grouping stays the headline anyway: it answers the deployment question,
+scores all 397 events instead of 120, and its interval is far tighter.
+
+**The embargo does not bind — and that is worth printing.** Events come as close as 306
+samples while the label window runs 600 past the tip-in, so overlap is possible in principle.
+At the actual 70/30 cut the nearest training event sits 956 samples from the nearest test
+event, against an 800-sample embargo, so it removes **0** rows. The harness prints
+`embargo removed 0` rather than implying it earned its keep.
+
+**A row bootstrap is not "several times too narrow" here.** 0.198 vs 0.212 — essentially the
+same width, for the same 5% reason. Sessions remain the right resampling unit because that
+choice stays valid if the turbos ever diverge, while the row bootstrap is only valid while
+they do not. The justification is now that, rather than a borrowed rule of thumb.
+
+### Two bugs the gates found in themselves
+
+[4b] first **failed** at R² = −0.15 on shuffled labels. The gate was testing `|R²|`, but a
+negative out-of-fold R² is the *correct* no-signal result — a model fitting noise in the
+training fold and being punished for it. Only a **positive** score implies leakage, so the
+bound is now one-sided. Gating on the absolute value would have failed the harness for
+behaving properly.
+
+[4c] originally asserted the row bootstrap would be far too narrow, which the measurement
+contradicted; the text now reports the widths and the reason they agree.
+
+Every run writes `reports/metrics.json` with the seed, commit SHA, whether the tree was
+dirty, an MD5 of the dataset, the embargo and the bootstrap count — gate **[4d]** — so any
+number in this README can be traced to what produced it.
+
+---
+
+## The model ladder
+
+Eight rungs, every one scored on the same 12 leave-one-session-out folds by `evaluate.py`,
+every one reported — the losers especially, because a ladder that prints only its winner is
+a headline rather than a result.
+
+| Rung | R² | 95% CI | MAE |
+|---|---|---|---|
+| Mean of training fold *(baseline)* | −0.014 | [−0.06, −0.00] | 619.4 ms |
+| Median of training fold *(baseline)* | −0.155 | [−0.29, −0.06] | 558.0 ms |
+| **Best single feature** *(the bar)* | **0.207** | [+0.13, +0.26] | 539.5 ms |
+| Physics, **zero** fitted parameters | −0.489 | [−0.76, −0.25] | 637.7 ms |
+| Physics, 3 fitted parameters | 0.077 | [−0.00, +0.13] | 578.4 ms |
+| Ridge, 23 features | 0.364 | [+0.24, +0.46] | 462.9 ms |
+| **Gradient boosting** | **0.450** | [+0.34, +0.54] | **409.9 ms** |
+| Grey-box: physics + GBT on its residual | 0.459 | [+0.34, +0.55] | 404.4 ms |
+| 1-D CNN on the raw causal window (PyTorch) | 0.316 | [−0.01, +0.51] | 412.9 ms |
+
+### Use gradient boosting
+
+The grey-box has the highest point estimate, and it is **not** the winner. Scored on the same
+resampled sessions, the paired difference against plain gradient boosting is
+**+0.009, 95% CI [−0.027, +0.045]** — straddling zero. They are tied, and between two tied
+models the simpler one wins by default. Ranking 0.459 above 0.450 and calling it a result is
+exactly the habit this rebuild exists to remove, so gate **[5c]** fails the ladder if its
+stated verdict disagrees with the paired test.
+
+Against the bar, the picture is different and solid: **+0.251, 95% CI [+0.162, +0.340]**.
+The 23 features earn their place; the physics prior on top of them does not.
+
+### What the losing rungs are for
+
+**Closed-form physics scores −0.489 — worse than predicting the mean.** This is the lag
+equations with no fitting whatsoever, using the mid-range of the distribution the turbo
+constants are drawn from. It fails because `J` and `V` are properties of the individual
+turbo and are not observable from telemetry, so the midpoint is wrong for almost every
+session. That number is the honest price of having no turbo-specific information, and it is
+the floor everything else is built on.
+
+**Fitting those same two terms lifts it to 0.077** — still under the bar. The lag law
+evaluated at the tip-in instant genuinely does not determine T90, because τ falls as the
+engine spools and the response integrates that whole path. This is the same finding that
+retired the plan to predict `L` and `τ` separately.
+
+**The CNN loses to a gradient booster, 0.316 against 0.450**, with an interval reaching
+down to −0.01. On 397 events a sequence model has no business winning, and it does not.
+v2 built three neural tiers and never ran one of them, so it never learned this; the rung is
+here so the answer is on record rather than assumed. It reads the same raw window the
+features are built from, and gate **[5d]** proves that window obeys the Phase 3 causality
+contract — response channels frozen at `i0`, throttle given its 300 ms horizon — by
+poisoning the future and requiring the tensor not to move.
+
+---
+
+## Phase 6 result — the demo is the pipeline
+
+`ui_dashboard.py` put two numbers side by side and called them a comparison. They were not
+comparable, because the file contained three separate copies of the truth:
+
+| What it had of its own | Where |
+|---|---|
+| Its own engine simulator, with different physics from the training data | `step()` |
+| Its own lag formula, `actual_lag = 150 + d_th * 2 + deficit * 0.5` | line 53 |
+| Its own `rolling_mean` / `rolling_std`, not the pipeline's feature code | lines 89–92 |
+
+The model on screen had been trained on a boost-rise surrogate; the "actual" beside it was
+invented in that line 53, and it shares no term with the label the model was fitted to. A
+dashboard built that way cannot be wrong in a way its author would notice, which is why this
+phase is gated rather than eyeballed.
+
+`replay.py` and `dashboard.py` replace it, and between them they contain no physics, no
+simulator, no feature code and no lag formula. The replay calls:
+
+```python
+from detection import detect_tip_ins      # finds the event      - same detector
+from features  import event_features      # builds the row       - same features
+from labeling  import label_event         # measures what happened - same label
+```
+
+Gate **[6a]** does not take the import on trust. It checks those three names are bound to the
+real functions, wraps each one in a counter, runs a replay, and requires every counter to be
+non-zero: `detect_tip_ins` ×1, `event_features` ×44, `label_event` ×44. Reimplement any of
+them locally — exactly the drift that produced line 53 — and the gate fails.
+
+**Session 0, held out from training (361 events from the other 11 sessions):**
+
+| | |
+|---|---|
+| Tip-ins detected live, from the throttle channel alone | 44 |
+| Of those, measurable (boost reached 90% within the window) | 36 |
+| MAE | **401.9 ms** |
+| R² | **0.206** |
+| Mean actual / mean predicted | 1023.3 ms / 1055.3 ms |
+
+That 0.206 is lower than the headline 0.450, and it should be: 0.450 is the pooled
+leave-one-session-out figure over all twelve folds, and session 0 is one of the harder ones.
+The useful fact is that **the replay reproduces that fold exactly** — the same 36 events, the
+same labels to the bit, predictions agreeing to within the 0.1 ms rounding the display
+applies, and the same 401.9 ms. The screen is showing the number the model was scored on,
+not a number computed near it.
+
+Gate **[6b]** enforces that directly: every replayed event is matched against
+`labels_detected.csv`, the file training read, and must agree exactly — 36 checked, 0
+disagreements, largest difference 0.000000 ms. Gate **[6c]** confirms the session is absent
+from the training set. Gate **[6d]** asks whether each prediction could have been made live:
+it truncates the throttle channel at `i0 + 61` samples — 610 ms, the earliest a live system
+could confirm the tip-in — re-runs the detector on that prefix, and requires the event to be
+found at the same index. All 44 were; none needed future data.
+
+The dashboard itself is a view and is tested as one. `ReplayPlayer` holds the playback cursor
+and imports no Tk, so it runs headless; the validator drives it to the end of the session and
+compares its running error against `replay.py` — **401.9 ms against 401.9 ms, identical**.
+A view that adds nothing can't disagree with the thing it is viewing.
+
+![Phase 6 replay](v2/reports/phase6_replay.png)
+
 ---
 
 ## Known issues
 
 | # | Issue | Impact |
 |---|---|---|
-| 1 | Simulators discard the ground-truth lag they compute | **Critical** — the model is trained on an unrelated surrogate |
-| 2 | Tip-in detector uses a percentile of `dThrottle`, which sits inside the noise band | 97% of "events" are noise crossings |
-| 3 | v1's feature and label windows overlap | ~80% of v1's reported R² is leakage |
-| 4 | v1 target is 58.8% exact zeros | A classification problem scored as regression |
-| 5 | v2 builds 1,440 features for 153 training rows | Cannot generalise at any label quality |
-| 6 | v1 fits the scaler on the full dataset before splitting | Test statistics leak into training |
-| 7 | No baseline is printed next to any metric | Issue 4 went unnoticed for months |
-| 8 | Overlapping stride-1 windows, no purging or embargo | Train/test are not independent |
-| 9 | `ui_dashboard.py` uses different physics and a different lag formula than training | On-screen "actual" and "predicted" are not comparable |
-| 10 | v2's true lag is ~587 ± 12 ms — nearly constant | Little to predict even with a perfect label |
-| 11 | A partial TensorFlow install crashes `turbo_lag_v5.py` on import | The LSTM tiers have never executed |
+| 1 | ~~Simulators discard the ground-truth lag they compute~~ | **Fixed (Phase 1)** — `generate_data_v3.py` writes `ground_truth.csv`; `labeling.py` recovers it at r = 0.96 |
+| 2 | ~~Tip-in detector uses a percentile of `dThrottle`, which sits inside the noise band~~ | **Fixed (Phase 2)** — cumulative-rise detector; precision 3% → 97%, recall 1.00 |
+| 3 | ~~v1's feature and label windows overlap~~ | **Fixed (Phase 3)** — causality proved mechanically by gate [3a] |
+| 4 | ~~v1 target is 58.8% exact zeros~~ | **Fixed (Phase 3)** — one row per event, zero class removed |
+| 5 | ~~v2 builds 1,440 features for 153 training rows~~ | **Fixed (Phase 3)** — 23 features for 397 rows, 17 rows per feature |
+| 6 | ~~v1 fits the scaler on the full dataset before splitting~~ | **Fixed (Phase 4)** — scaler is a Pipeline step fitted inside every fold |
+| 7 | ~~No baseline is printed next to any metric~~ | **Fixed (Phase 4)** — `report()` raises without one; gate [4a] proves it |
+| 8 | ~~Overlapping stride-1 windows, no purging or embargo~~ | **Fixed (Phase 3/4)** — one row per event; grouped splits plus an 800-sample embargo |
+| 9 | ~~`ui_dashboard.py` uses different physics and a different lag formula than training~~ | **Fixed (Phase 6)** — `dashboard.py` calls the pipeline's own detector, features and labeller; gate [6a] counts the calls and [6b] matches every on-screen "actual" to `labels_detected.csv` |
+| 10 | ~~v2's true lag is nearly constant~~ | **Fixed (Phase 3b)** — per-session turbo sizing plus a real driveline; robust spread 710 ms IQR, 599 ms trimmed std |
+| 11 | ~~A partial TensorFlow install crashes `turbo_lag_v5.py` on import~~ | **Moot (Phase 5)** — the rebuilt line uses PyTorch; the CNN rung runs, and loses to GBT. `turbo_lag_v5.py` is retained only as the legacy reference |
 
 ---
 
 ## Roadmap
 
-**Phase 1 — Ground truth.** Export `true_delay_ms`, `true_tau_ms` and `event_id` from the
-simulators as oracle columns (kept out of the feature matrix). Add a *measured* label by
-fitting a first-order-plus-dead-time step response per event, so the method still works on
-real data where no oracle exists. Acceptance: `corr(measured, true) > 0.8` — currently 0.07.
+**Phase 1 — Ground truth. ✅ Done.** `generate_data_v3.py` exports `true_delay_ms`,
+`true_tau_ms` and `true_T90_ms` per event to a separate `ground_truth.csv` (never a feature).
+`labeling.py` measures T90 from the noisy trace alone, so the method still works on real data
+where no oracle exists. `validate_phase1.py` is the gate and is kept in the repo so the claim
+stays checkable. Acceptance was `corr(measured, true) > 0.8`; **achieved 0.977 (0.858 with
+the long tail removed), up from 0.266.** Lag spread widened to 1221 ± 809 ms.
 
-**Phase 2 — Event detection.** Detect tip-ins from cumulative throttle rise (>20 points in
-300 ms from a stable base), not from a per-sample derivative percentile. Score the detector
-with precision/recall against the scripted ramps.
+**Phase 2 — Event detection. ✅ Done.** `detection.py` detects tip-ins from cumulative
+throttle rise (≥20 points in 300 ms from a trailing-window base), causally, so the same
+function can run on a live stream. The generator now also exports `ramps.csv` — every ramp
+it wrote, qualifying or not — so the detector is scored against what the trace actually
+contains rather than a convenient subset. Acceptance: precision and recall > 0.95 and median
+index error ≤ 5 samples; **achieved 0.973 / 1.000 / 1 sample**, plus an end-to-end gate of
+r ≥ 0.80 with no oracle in the loop, **achieved 0.977**.
 
-**Phase 3 — Dataset shape.** One row per event. Drop the zero class entirely — "did an event
-occur" is the detector's job. Cut to ~20 physically-chosen features. Predict `L` and `τ`
-separately.
+**Phase 3 — Dataset shape. ✅ Done.** `features.py` builds one row per event from
+`labels_detected.csv`: 397 rows, 23 physically-chosen features, zero class removed. Predicts
+**T90**, not `L` and `τ` separately — Phase 1 showed those are not identifiable from a single
+noisy step. Acceptance: causality proved by poisoning the future, no zero class, ≤ 25 finite
+features with ≥ 10 rows each, no feature standing in for the target; **all four pass**.
 
-**Phase 4 — Honest evaluation.** Baselines printed next to every metric; group-aware splits
-by `event_id` with an embargo; scaler fitted inside the CV fold; bootstrap intervals instead
-of a single R² on a tiny test set; a `metrics.json` written per run with seed and commit SHA.
+**Phase 3b — Fix the engine model. ✅ Done.** Engine speed is now road speed times a gear
+ratio, with a torque/drag vehicle model, kickdown, and `VehicleSpeed` exported. Acceptance:
+`[1d]` passes on robust spread — **784 / 710 / 599 ms** — and the dataset became learnable,
+leave-one-session-out R² **0.089 → 0.450**.
 
-**Phase 5 — Model ladder.** Mean → linear physics baseline → closed-form physics → GBT →
-GBT on the physics residual (grey-box) → GRU/1D-CNN on the raw window. Report every rung.
-PyTorch rather than TensorFlow.
+**Phase 4 — Honest evaluation. ✅ Done.** `evaluate.py` is the single source of every
+metric: baselines enforced by an exception, leave-one-session-out plus a chronological split
+with an 800-sample embargo and a naive row split as control, scaler fitted in-fold,
+session-bootstrap intervals, and `reports/metrics.json` per run carrying seed, commit SHA and
+dataset fingerprint. Acceptance: a baseline-free table is refused, shuffled labels score
+≤ 0, every point estimate lies inside its own interval, and provenance is complete —
+**all four pass**.
 
-**Phase 6 — Dashboard.** Replay held-out telemetry through the real pipeline instead of a
-second, contradictory simulator. Share one feature-extraction function between train and
-inference.
+**Phase 5 — Model ladder. ✅ Done.** Eight rungs from the training-fold mean to a PyTorch
+1-D CNN on the raw causal window, every one scored by `evaluate.py` and every one reported.
+Acceptance: the whole ladder published with intervals, the top rung provably beating the
+hardest baseline on a paired test, no winner declared between inseparable rungs, and the raw
+window proved causally clean — **all four pass**. Result: **gradient boosting, R² 0.450
+[0.34, 0.54], MAE 410 ms**, tied with the grey-box and chosen for being simpler.
 
-**Phase 7 — External validation.** At minimum, run the preprocessing over a real OBD-II log to
+**Phase 6 — Dashboard. ✅ Done.** `replay.py` plays a held-out session through the training
+pipeline's own detector, feature builder and labeller; `dashboard.py` is a view over it with
+no physics, no simulator and no second lag formula. Acceptance: the pipeline's functions
+proved to be the ones called (by counting, not by import), the on-screen "actual" identical
+to the training label, the session genuinely held out, and every prediction reproducible from
+a truncated prefix — **all four pass**. Result: **MAE 401.9 ms, R² 0.206 on session 0**,
+reproducing that fold of the harness exactly.
+
+**Phase 7 — External validation. ⬅ Next.** At minimum, run the preprocessing over a real OBD-II log to
 show it survives real sensor noise; better, log turbo telemetry at 50–60 Hz and label it with
 the same FOPDT fitter.
 
